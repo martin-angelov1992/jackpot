@@ -1,0 +1,110 @@
+openapi: 3.0.3
+info:
+  title: Jackpot Service API
+  description: Contract-first API definition for Bet and Jackpot operations.
+  version: 1.0.0
+paths:
+  /api/v1/bet/publish:
+    post:
+      tags:
+        - Bet
+      operationId: publishBet
+      summary: Publish a new bet request asynchronously
+      description: Receives a bet request and publishes it to the Kafka topic. Processing and jackpot contribution occur asynchronously.
+      requestBody:
+        description: Details of the bet to be published.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BetRequest'
+      responses:
+        '202':
+          description: Bet successfully published to Kafka topic for processing.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Bet published to Kafka
+        '400':
+          description: Invalid request body.
+
+  /api/v1/jackpot/evaluate/{betId}:
+    get:
+      tags:
+        - Jackpot
+      operationId: evaluateReward
+      summary: Evaluate the jackpot reward for a specific bet
+      description: Checks the win condition for a pre-processed bet, returns the reward, and resets the jackpot if won.
+      parameters:
+        - name: betId
+          in: path
+          description: The unique identifier of the bet to evaluate.
+          required: true
+          schema:
+            type: string
+            example: BET-XYZ-12345
+      responses:
+        '200':
+          description: Reward successfully evaluated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RewardResponse'
+        '404':
+          description: Bet ID not found or associated data missing.
+
+components:
+  schemas:
+    BetRequest:
+      type: object
+      required:
+        - betId
+        - userId
+        - jackpotId
+        - betAmount
+      properties:
+        betId:
+          type: string
+          description: Unique identifier for the specific bet.
+          example: BET-XYZ-12345
+        userId:
+          type: string
+          description: Identifier of the user placing the bet.
+          example: USER-7890
+        jackpotId:
+          type: string
+          description: Identifier of the target jackpot (e.g., JP-FIXED or JP-VAR).
+          example: JP-VAR
+        betAmount:
+          type: number
+          format: BigDecimal
+          description: The monetary amount staked in the bet.
+          example: 10.50
+
+    RewardResponse:
+      type: object
+      required:
+        - betId
+        - jackpotId
+        - rewardAmount
+        - winStatus
+      properties:
+        betId:
+          type: string
+          description: Unique identifier of the bet that was evaluated.
+          example: BET-XYZ-12345
+        jackpotId:
+          type: string
+          description: Identifier of the jackpot that was evaluated.
+          example: JP-VAR
+        rewardAmount:
+          type: number
+          format: BigDecimal
+          description: The total amount rewarded to the user (0 if loss).
+          example: 5000.00
+        winStatus:
+          type: string
+          description: Status of the bet evaluation.
+          enum: [ "WIN", "LOSS" ]
+          example: WIN

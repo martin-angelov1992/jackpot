@@ -1,0 +1,111 @@
+# =================================================================
+# 1. CORE APPLICATION AND SERVER SETTINGS
+# =================================================================
+server:
+  port: 8080
+spring:
+  application:
+    name: jackpot-betting-service
+
+  # =================================================================
+  # 2. KAFKA BROKER CONNECTION AND AUTHENTICATION
+  # =================================================================
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: jackpot_group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring:
+          json:
+            trusted:
+              packages: com.sporty.bet.kafka.event    # Listener configuration moved to the correct top-level location (spring.kafka.listener)
+    listener:
+      ack-mode: MANUAL
+
+      # CRITICAL SETTING 1: Concurrency Level
+      # This property tells the ConcurrentKafkaListenerContainerFactory
+      # how many threads to use for event processing.
+      concurrency: 5
+
+# =================================================================
+# 3. JACKPOT INITIALIZATION (DataLoader Configuration)
+# Configuration for the four initial jackpots loaded at startup.
+# =================================================================
+jackpot:
+  configs:
+    # 1. FIXED CONTRIBUTION / FIXED REWARD (NON-PROGRESSIVE)
+    - id: JP-FIXED-FIXED
+      name: "Standard Fixed Payout"
+      description: "Fixed contribution keeps the payout healthy."
+      initial-pool-value: 100.00
+
+      contribution:
+        fixed:
+          amount-per-stake: 0.10
+
+      reward:
+        fixed:
+          # REQUIRED FOR FIXED REWARDS: This is the exact, static prize amount paid.
+          # The player DOES NOT win the current pool value.
+          base-chance: 2
+
+    # 2. FIXED CONTRIBUTION / VARIABLE REWARD (PROGRESSIVE)
+    # The prize is the current dynamic pool value, capped by pool-limit.
+    - id: JP-FIXED-VARIABLE
+      name: "Mini Progressive Pool"
+      description: "Winner takes the current dynamic pool value."
+      initial-pool-value: 1000.00
+
+      contribution:
+        fixed:
+          amount-per-stake: 0.10
+
+      reward:
+        variable:
+          # This defines the maximum pool size that triggers 100% chance
+          pool-limit: 10000.00
+          # The minimum win chance when the pool is at 0 (e.g., 0.5%)
+          base-chance: 0.5
+
+    # 3. VARIABLE CONTRIBUTION / FIXED REWARD (NON-PROGRESSIVE)
+    - id: JP-VARIABLE-FIXED
+      name: "Mid-Tier Fixed Payout"
+      description: "Variable contribution ensures the fixed payout reserve is healthy."
+      initial-pool-value: 5000.00
+
+      contribution:
+        variable:
+          # The maximum percentage of the stake to contribute (e.g., 3%)
+          base-percentage: 3
+          # The pool size where the contribution rate drops to zero
+          pool-threshold: 8000.00
+
+      reward:
+        fixed:
+          base-chance: 0.1
+
+    # 4. VARIABLE CONTRIBUTION / VARIABLE REWARD (PROGRESSIVE)
+    # The prize is the current dynamic pool value, capped by pool-limit.
+    - id: JP-VARIABLE-VARIABLE
+      name: "Mega Progressive Pool"
+      description: "Standard progressive jackpot with an increasing win chance."
+      initial-pool-value: 10000.00
+
+      contribution:
+        variable:
+          # The maximum percentage of the stake to contribute (e.g., 5%)
+          base-percentage: 5
+          # The pool size where the contribution rate drops to zero
+          pool-threshold: 25000.00
+
+      reward:
+        variable:
+          # This defines the maximum pool size that triggers 100% chance
+          pool-limit: 50000.00
+          # The minimum win chance when the pool is at 0 (e.g., 0.1%)
+          base-chance: 0.1
