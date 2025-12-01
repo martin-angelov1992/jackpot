@@ -23,17 +23,15 @@ spring:
         spring:
           json:
             trusted:
-              packages: com.sporty.bet.kafka.event    # Listener configuration moved to the correct top-level location (spring.kafka.listener)
+              packages: com.sporty.bet.kafka.event
     listener:
       ack-mode: MANUAL
 
-      # CRITICAL SETTING 1: Concurrency Level
       # This property tells the ConcurrentKafkaListenerContainerFactory
       # how many threads to use for event processing.
       concurrency: 5
 
 # =================================================================
-# 3. JACKPOT INITIALIZATION (DataLoader Configuration)
 # Configuration for the four initial jackpots loaded at startup.
 # =================================================================
 jackpot:
@@ -51,7 +49,6 @@ jackpot:
       reward:
         fixed:
           # REQUIRED FOR FIXED REWARDS: This is the exact, static prize amount paid.
-          # The player DOES NOT win the current pool value.
           base-chance: 2
 
     # 2. FIXED CONTRIBUTION / VARIABLE REWARD (PROGRESSIVE)

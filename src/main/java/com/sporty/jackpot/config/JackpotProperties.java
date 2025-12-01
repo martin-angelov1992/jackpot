@@ -11,7 +11,6 @@ import java.util.stream.Collectors;
 /**
  * Configuration class to bind the 'jackpot' list from application.yml and immediately
  * convert it into a final Map for easy lookup by Jackpot ID.
- *
  * It uses constructor binding for immutability.
  */
 @ConfigurationProperties(prefix = "jackpot")
@@ -47,7 +46,7 @@ public class JackpotProperties {
     /**
      * Retrieves the static configuration for a given Jackpot ID.
      * @param jackpotId The ID of the jackpot.
-     * @return The immutable JackpotConfig object.
+     * @return The JackpotConfig object.
      * @throws IllegalArgumentException if the configuration is not found.
      */
     public JackpotConfig getConfigurationById(String jackpotId) {

@@ -1,7 +1,6 @@
 package com.sporty.jackpot.reward.factory.strategy;
 
 import com.sporty.jackpot.config.JackpotConfig;
-import com.sporty.jackpot.config.RewardConfig;
 import com.sporty.jackpot.reward.RewardType;
 
 import java.math.BigDecimal;

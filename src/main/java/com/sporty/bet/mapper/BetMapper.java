@@ -1,7 +1,6 @@
 package com.sporty.bet.mapper;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 import com.jackpot.model.generated.BetRequest;
 import com.sporty.bet.kafka.event.BetPlacedEvent;

@@ -39,13 +39,10 @@ class VariableContributionStrategyTest {
     @Mock
     private VariableContribution mockVariableConfig;
 
-    private static final BigDecimal HUNDRED = new BigDecimal("100");
     private static final BigDecimal BET_AMOUNT = new BigDecimal("100.00");
     private static final BigDecimal BASE_PERCENTAGE_CONFIG = new BigDecimal("5.00"); // Config value (0-100)
     private static final BigDecimal POOL_THRESHOLD = new BigDecimal("1000.00");
     private static final BigDecimal INITIAL_POOL = new BigDecimal("500.00"); // Initial pool value
-    private static final BigDecimal POOL_RANGE = POOL_THRESHOLD.subtract(INITIAL_POOL); // 500.00
-    private static final int SCALE = 2;
 
     /**
      * Test Case 1: Pool is exactly at the Initial Pool value (500.00).

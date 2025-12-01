@@ -43,7 +43,6 @@ class VariableRewardStrategyTest {
     private static final BigDecimal BASE_CHANCE_PERCENTAGE = new BigDecimal("5.00"); // 5.00%
     private static final BigDecimal POOL_LIMIT = new BigDecimal("1000.00");
     private static final BigDecimal INITIAL_POOL = new BigDecimal("500.00"); // Initial pool value
-    private static final BigDecimal POOL_RANGE = POOL_LIMIT.subtract(INITIAL_POOL); // 500.00
     private static final int SCALE = 2;
 
     // --- Test Cases based on Incremental Pool Formula ---

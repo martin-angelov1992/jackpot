@@ -20,7 +20,7 @@ public class BetController implements BetApi {
      * @return 202 ACCEPTED status.
      */
     public ResponseEntity<String> publishBet(@RequestBody BetRequest request) {
-        betService.publishNewBet(request); // This call is non-blocking (asynchronous send)
+        betService.publishNewBet(request);
         return new ResponseEntity<>("Bet published to Kafka", HttpStatus.ACCEPTED);
     }
 }

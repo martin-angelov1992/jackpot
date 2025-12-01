@@ -2,8 +2,6 @@ package com.sporty.jackpot.config;
 
 import com.sporty.jackpot.contribution.ContributionType;
 import com.sporty.jackpot.reward.RewardType;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 

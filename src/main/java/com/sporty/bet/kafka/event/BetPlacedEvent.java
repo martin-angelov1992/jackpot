@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 
 /**
  * Event DTO representing a successful bet that has been placed.
- * This is the immutable contract used for Kafka messaging (Event Contract).
  * It is decoupled from the REST layer's BetRequest DTO.
  */
 @Data

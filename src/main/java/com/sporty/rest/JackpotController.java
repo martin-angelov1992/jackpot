@@ -32,12 +32,10 @@ public class JackpotController implements JackpotApi {
         log.debug("Received request to evaluate reward for bet ID: {}", betId);
 
         try {
-            // This call is now a safe, read-only query that checks the pre-determined result.
             RewardResponse response = jackpotService.evaluateReward(betId);
             log.info("Reward evaluation query successful for bet {}. Status: {}", betId, response.getWinStatus());
             return ResponseEntity.ok(response);
         } catch (IllegalArgumentException e) {
-            // Thrown if the bet is not found in the BetEvaluationStatus repository
             log.warn("Reward evaluation query failed for Bet ID {}: {}", betId, e.getMessage());
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         } catch (Exception e) {

@@ -1,13 +1,11 @@
 package com.sporty.jackpot.reward.factory.strategy;
 
 import com.sporty.jackpot.config.JackpotConfig;
-import com.sporty.jackpot.config.RewardConfig;
 import com.sporty.jackpot.reward.RewardType;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-
 
 /**
  * Fixed Reward Strategy: Calculates a constant win chance percentage.

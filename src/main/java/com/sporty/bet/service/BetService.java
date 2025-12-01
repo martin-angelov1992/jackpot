@@ -11,8 +11,6 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * Service layer responsible for orchestrating the bet placement process.
- * This includes validation (in a real app), mapping the REST DTO to the Kafka Event DTO,
- * and publishing the decoupled event.
  */
 @Service
 @RequiredArgsConstructor
@@ -22,7 +20,6 @@ public class BetService {
     // Dependency for mapping the external BetRequest to the internal BetPlacedEvent
     private final BetMapper betMapper;
 
-    // Dependency on the real Kafka Producer Service (updated from BetProducer)
     private final KafkaProducerService kafkaProducerService;
 
     /**

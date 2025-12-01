@@ -24,7 +24,6 @@ public interface JackpotRewardRepository extends JpaRepository<JackpotReward, Lo
 
     /**
      * Finds the most recently awarded jackpot reward for a specific jackpot pool.
-     *
      * This method uses the following Spring Data JPA keywords:
      * - Top: Limits the result to 1.
      * - ByJackpotId: Filters the results by the jackpotId field.

@@ -1,6 +1,5 @@
 package com.sporty.jackpot.contribution.factory.strategy;
 
-import com.sporty.jackpot.config.ContributionConfig;
 import com.sporty.jackpot.config.JackpotConfig;
 import com.sporty.jackpot.contribution.ContributionType;
 
@@ -14,6 +13,7 @@ public interface IContributionStrategy {
     /**
      * Calculates the contribution based on the bet amount and the current pool size.
      * @param betAmount The amount of the user's bet.
+     * @param currentPool the current jackpot pool
      * @param jackpotConfig The current value of the jackpot pool.
      * @return The calculated contribution amount.
      */

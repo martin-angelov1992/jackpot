@@ -35,7 +35,7 @@ paths:
         - Jackpot
       operationId: evaluateReward
       summary: Evaluate the jackpot reward for a specific bet
-      description: Checks the win condition for a pre-processed bet, returns the reward, and resets the jackpot if won.
+      description: Checks the win condition for a pre-processed bet, returns the reward.
       parameters:
         - name: betId
           in: path
@@ -74,8 +74,8 @@ components:
           example: USER-7890
         jackpotId:
           type: string
-          description: Identifier of the target jackpot (e.g., JP-FIXED or JP-VAR).
-          example: JP-VAR
+          description: Identifier of the target jackpot (e.g., JP-FIXED or JP-VARIABLE).
+          example: JP-FIXED-FIXED
         betAmount:
           type: number
           format: BigDecimal
@@ -97,7 +97,7 @@ components:
         jackpotId:
           type: string
           description: Identifier of the jackpot that was evaluated.
-          example: JP-VAR
+          example: JP-FIXED-FIXED
         rewardAmount:
           type: number
           format: BigDecimal

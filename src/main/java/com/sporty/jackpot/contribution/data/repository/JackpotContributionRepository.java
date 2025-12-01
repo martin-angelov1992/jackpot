@@ -1,14 +1,11 @@
 package com.sporty.jackpot.contribution.data.repository;
 
+import com.sporty.jackpot.contribution.data.entity.JackpotContribution;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
 import java.time.LocalDateTime;
 import java.util.Optional;
-
-import com.sporty.jackpot.contribution.data.entity.JackpotContribution;
-import org.springframework.dao.DataAccessException;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
 
 /**
  * Spring Data JPA Repository for the JackpotContribution entity.
@@ -30,10 +27,8 @@ public interface JackpotContributionRepository extends JpaRepository<JackpotCont
     /**
      * Finds the most recent JackpotContribution for a given jackpot pool
      * that occurred *after* a specific cutoff time.
-     *
-     * This is useful for finding the first bet that was placed after a jackpot
+     * This is useful for finding the last bet that was placed after a jackpot
      * was won, or for tracking recent activity.
-     *
      * The method uses the following Spring Data JPA keywords:
      * - Top: Limits the result to 1.
      * - ByJackpotId: Filters the results by the jackpotId field.

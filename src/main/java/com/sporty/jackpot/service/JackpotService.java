@@ -57,17 +57,17 @@ public class JackpotService {
     public void processEvent(BetPlacedEvent event) {
         log.info("SERVICE: Processing Bet Event ID: {} for Jackpot: {}", event.getBetId(), event.getJackpotId());
 
-        // --- 1. Fetch Jackpot Static Configuration (from in-memory properties) ---
+        // Fetch Jackpot Static Configuration (from in-memory properties) ---
         JackpotConfig config = jackpotProperties.getConfigurationById(event.getJackpotId());
 
         BigDecimal betAmount = event.getBetAmount();
 
         // Get or create the unique lock object for this specific jackpot ID.
         Object lock = jackpotLocks.computeIfAbsent(config.getId(), k -> new Object());
-        // --- 4. Evaluate Reward Chance ---
+        // Evaluate Reward Chance ---
         IRewardStrategy rewardStrategy = rewardStrategyFactory.getStrategy(config.getRewardType());
 
-        // --- 3. Calculate Contribution and New Pool Value ---
+        // Calculate Contribution and New Pool Value ---
         IContributionStrategy contributionStrategy =
                 contributionStrategyFactory.getStrategy(config.getContributionType());
 
@@ -75,7 +75,7 @@ public class JackpotService {
         double randomRoll = randomizerService.nextDouble(100.0);
 
         synchronized (lock) {
-            // --- 2. Retrieve Current Pool Value from last JackpotContribution ---
+            // Retrieve Current Pool Value from last JackpotContribution ---
             Optional<JackpotContribution> lastContributionOpt = getLastContributionToCurrentPool(event.getJackpotId());
 
             // Use initial value from Jackpot config if no contributions exist yet
@@ -87,7 +87,7 @@ public class JackpotService {
             // Contribution calculation is based on the current pool value before this bet.
             BigDecimal contribution = contributionStrategy.calculate(betAmount, currentPool, config);
 
-            // Calculate the pool value *after* contribution, but *before* potential reward payout
+            // Calculate the pool value after contribution, but before potential reward payout
             BigDecimal poolAfterContribution = currentPool.add(contribution).setScale(CURRENCY_SCALE, RoundingMode.HALF_UP);
 
             // Variable Chance Logic: chance increases as pool value increases
@@ -97,7 +97,7 @@ public class JackpotService {
             if (randomRoll < winChance.doubleValue()) {
                 // --- JACKPOT WINNER ---
 
-                // 4.c. Record the Reward Payout
+                // Record the Reward Payout
                 rewardRepository.save(JackpotReward.builder()
                         .betId(event.getBetId())
                         .userId(event.getUserId())
@@ -112,14 +112,14 @@ public class JackpotService {
                         event.getBetId(), winChance.setScale(CURRENCY_SCALE, RoundingMode.HALF_UP), String.format("%.2f", randomRoll));
             }
 
-            // --- 5. Log Contribution (This is the *ONLY* persistent state change for the pool) ---
+            // Log Contribution (This is the ONLY persistent state change for the pool) ---
             contributionRepository.save(JackpotContribution.builder()
                     .betId(event.getBetId())
                     .userId(event.getUserId())
                     .jackpotId(config.getId())
                     .stakeAmount(betAmount)
                     .contributionAmount(contribution)
-                    .currentJackpotAmount(poolAfterContribution) // Log the pool *after* this bet/reward
+                    .currentJackpotAmount(poolAfterContribution) // Log the pool after this bet/reward
                     .createdAt(event.getTimestamp())
                     .build());
 
@@ -138,7 +138,7 @@ public class JackpotService {
      * @throws IllegalArgumentException if the bet ID has not been processed.
      */
     public RewardResponse evaluateReward(String betId) {
-        // 1. Check if a JackpotReward was recorded (WIN)
+        // Check if a JackpotReward was recorded (WIN)
         Optional<JackpotReward> rewardOptional = rewardRepository.findByBetId(betId);
 
         if (rewardOptional.isPresent()) {
@@ -155,7 +155,7 @@ public class JackpotService {
             );
         }
 
-        // 2. Check if a JackpotContribution was recorded (LOSS or still pending, confirming it was processed)
+        // Check if a JackpotContribution was recorded (LOSS or still pending, confirming it was processed)
         Optional<JackpotContribution> contributionOptional = contributionRepository.findByBetId(betId);
 
         if (contributionOptional.isPresent()) {
@@ -187,7 +187,7 @@ public class JackpotService {
      */
     private Optional<JackpotReward> getLastAwardedJackpot(String jackpotId) {
         log.info("Fetching last awarded jackpot for pool: {}", jackpotId);
-        // Uses JackpotRewardRepository.findTopByJackpotIdOrderByRewardTimeDesc
+
         return rewardRepository.findTopByJackpotIdOrderByCreatedAtDesc(jackpotId);
     }
 
@@ -196,14 +196,14 @@ public class JackpotService {
      * currently accumulating jackpot pool.
      * This is achieved by:
      * 1. Finding the time the pool was last won (the rewardTime).
-     * 2. Finding the single latest JackpotContribution that occurred *after* that win time.
+     * 2. Finding the single latest JackpotContribution that occurred after that win time.
      * If no wins have occurred, it finds the absolute latest contribution.
      *
      * @param jackpotId The ID of the jackpot pool.
      * @return An Optional containing the last JackpotContribution that grew the current pool.
      */
     private Optional<JackpotContribution> getLastContributionToCurrentPool(String jackpotId) {
-        // 1. Find the time of the last reward event.
+        // Find the time of the last reward event.
         Optional<JackpotReward> lastRewardOptional = getLastAwardedJackpot(jackpotId);
 
         // Define the cutoff time. If a reward exists, use its time. Otherwise, use a time far in the past.
